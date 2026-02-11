@@ -13,50 +13,80 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            background: linear-gradient(145deg, #0c1929 0%, #142d4c 50%, #1a3a5c 100%);
             min-height: 100vh;
             color: #fff;
             padding: 20px;
+            position: relative;
+        }
+
+        /* Subtle ice rink pattern overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(255,255,255,0.03) 0%, transparent 50%);
+            pointer-events: none;
         }
 
         .container {
             max-width: 600px;
             margin: 0 auto;
+            position: relative;
         }
 
         header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 36px;
+            padding-top: 10px;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            display: block;
         }
 
         h1 {
             font-size: 2.5rem;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            letter-spacing: -0.5px;
         }
 
         h1 span {
-            color: #e94560;
+            color: #ff6b6b;
+            text-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
         }
 
         .subtitle {
-            color: #a0a0a0;
+            color: #8ba3c7;
             font-size: 1rem;
+            font-weight: 500;
         }
 
         .card {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+            border-radius: 20px;
             padding: 24px;
             margin-bottom: 20px;
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         }
 
         .card h2 {
-            font-size: 1.1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             margin-bottom: 16px;
-            color: #e94560;
+            color: #8ba3c7;
         }
 
         .team-select {
@@ -75,22 +105,28 @@
 
         select {
             width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.1);
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
             color: #fff;
             font-size: 1rem;
             cursor: pointer;
+            transition: all 0.2s;
         }
 
         select:focus {
             outline: none;
-            border-color: #e94560;
+            border-color: #5eead4;
+            box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.1);
+        }
+
+        select:hover {
+            border-color: rgba(255, 255, 255, 0.2);
         }
 
         select option {
-            background: #1a1a2e;
+            background: #142d4c;
             color: #fff;
         }
 
@@ -103,13 +139,14 @@
         .winner-select label {
             flex: 1;
             min-width: 120px;
-            padding: 12px 16px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
             cursor: pointer;
             text-align: center;
             transition: all 0.2s;
-            border: 2px solid transparent;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            font-weight: 500;
         }
 
         .winner-select input {
@@ -121,12 +158,14 @@
         }
 
         .winner-select label:has(input:checked) {
-            background: rgba(233, 69, 96, 0.3);
-            border-color: #e94560;
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.15);
         }
 
         .winner-select label:hover {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
         }
 
         .deficit-buttons {
@@ -136,59 +175,65 @@
 
         .deficit-btn {
             flex: 1;
-            padding: 16px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.1);
+            padding: 18px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
             color: #fff;
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
             font-size: 1rem;
             transition: all 0.2s;
         }
 
         .deficit-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
         }
 
         .deficit-btn.active {
-            background: rgba(233, 69, 96, 0.3);
-            border-color: #e94560;
+            background: rgba(255, 107, 107, 0.2);
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.15);
         }
 
         .deficit-btn .number {
-            font-size: 1.5rem;
+            font-size: 1.8rem;
             font-weight: bold;
             display: block;
         }
 
         .deficit-btn .label {
             font-size: 0.75rem;
-            color: #a0a0a0;
+            color: #8ba3c7;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .calculate-btn {
             width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #e94560, #c23a51);
+            padding: 18px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
             border: none;
-            border-radius: 8px;
+            border-radius: 14px;
             color: #fff;
             font-size: 1.1rem;
-            font-weight: bold;
+            font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: all 0.25s;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
         }
 
         .calculate-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.4);
+            box-shadow: 0 6px 25px rgba(255, 107, 107, 0.4);
         }
 
         .calculate-btn:disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
+            background: linear-gradient(135deg, #666, #555);
         }
 
         .results {
@@ -201,28 +246,55 @@
 
         .pull-time {
             text-align: center;
-            padding: 24px;
-            background: linear-gradient(135deg, rgba(233, 69, 96, 0.2), rgba(194, 58, 81, 0.2));
-            border-radius: 12px;
+            padding: 32px 24px;
+            background: linear-gradient(145deg, rgba(255, 107, 107, 0.15), rgba(238, 90, 90, 0.1));
+            border-radius: 16px;
             margin-bottom: 20px;
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pull-time::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,107,107,0.1) 0%, transparent 50%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
         }
 
         .pull-time .label {
             font-size: 0.9rem;
-            color: #a0a0a0;
+            color: #8ba3c7;
             margin-bottom: 8px;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
         }
 
         .pull-time .time {
-            font-size: 3rem;
+            font-size: 4rem;
             font-weight: bold;
-            color: #e94560;
+            color: #ff6b6b;
+            text-shadow: 0 0 40px rgba(255, 107, 107, 0.4);
+            position: relative;
+            font-variant-numeric: tabular-nums;
         }
 
         .pull-time .context {
             font-size: 0.9rem;
-            color: #a0a0a0;
+            color: #8ba3c7;
             margin-top: 8px;
+            position: relative;
         }
 
         .stats-comparison {
@@ -233,26 +305,28 @@
         }
 
         .team-stats {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 16px;
-            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .team-stats h3 {
-            font-size: 1rem;
-            margin-bottom: 12px;
+            font-size: 1.1rem;
+            margin-bottom: 14px;
             color: #fff;
+            font-weight: 600;
         }
 
         .stat-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-size: 0.85rem;
         }
 
         .stat-row .label {
-            color: #a0a0a0;
+            color: #8ba3c7;
         }
 
         .stat-row .value {
@@ -268,10 +342,11 @@
         }
 
         .probability-section {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            padding: 20px;
+            background: linear-gradient(145deg, rgba(94, 234, 212, 0.1), rgba(45, 212, 191, 0.05));
+            border-radius: 16px;
+            padding: 24px;
             margin-bottom: 20px;
+            border: 1px solid rgba(94, 234, 212, 0.2);
         }
 
         .prob-comparison {
@@ -290,91 +365,103 @@
         }
 
         .prob-item.optimal {
-            background: rgba(74, 222, 128, 0.15);
-            border: 1px solid rgba(74, 222, 128, 0.3);
+            background: rgba(94, 234, 212, 0.15);
+            border: 2px solid rgba(94, 234, 212, 0.3);
         }
 
         .prob-item.traditional {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.08);
         }
 
         .prob-label {
-            font-size: 0.75rem;
-            color: #a0a0a0;
+            font-size: 0.7rem;
+            color: #8ba3c7;
             margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .prob-value {
-            font-size: 1.8rem;
+            font-size: 2rem;
             font-weight: bold;
         }
 
         .prob-item.optimal .prob-value {
-            color: #4ade80;
+            color: #5eead4;
+            text-shadow: 0 0 20px rgba(94, 234, 212, 0.3);
         }
 
         .prob-item.traditional .prob-value {
-            color: #a0a0a0;
+            color: #6b7a90;
         }
 
         .prob-vs {
-            color: #666;
-            font-size: 0.9rem;
+            color: #4a5568;
+            font-size: 0.85rem;
+            font-weight: 600;
         }
 
         .prob-improvement {
             text-align: center;
             margin-top: 16px;
             padding-top: 16px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(94, 234, 212, 0.15);
         }
 
         .improvement-label {
-            color: #a0a0a0;
+            color: #8ba3c7;
             margin-right: 8px;
         }
 
         .improvement-value {
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: bold;
-            color: #4ade80;
+            color: #5eead4;
+            text-shadow: 0 0 15px rgba(94, 234, 212, 0.3);
         }
 
         .reasoning {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 16px;
-            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .reasoning h3 {
-            font-size: 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             margin-bottom: 12px;
-            color: #e94560;
+            color: #8ba3c7;
         }
 
         .reasoning p {
-            font-size: 0.9rem;
-            line-height: 1.6;
-            color: #d0d0d0;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #c9d6e8;
         }
 
         .reset-btn {
             width: 100%;
-            padding: 14px;
-            margin-top: 20px;
-            background: transparent;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 8px;
-            color: #fff;
+            padding: 16px;
+            margin-top: 24px;
+            background: linear-gradient(135deg, rgba(94, 234, 212, 0.15), rgba(45, 212, 191, 0.1));
+            border: 2px solid rgba(94, 234, 212, 0.3);
+            border-radius: 12px;
+            color: #5eead4;
             font-size: 1rem;
+            font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.25s;
         }
 
         .reset-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(255, 255, 255, 0.5);
+            background: linear-gradient(135deg, rgba(94, 234, 212, 0.25), rgba(45, 212, 191, 0.2));
+            border-color: #5eead4;
+            box-shadow: 0 4px 20px rgba(94, 234, 212, 0.2);
+            transform: translateY(-2px);
         }
 
         .loading {
@@ -410,8 +497,9 @@
 <body>
     <div class="container">
         <header>
+            <span class="logo-icon">🏒</span>
             <h1>Pull the <span>Goalie</span></h1>
-            <p class="subtitle">NHL Goalie Pull Time Calculator</p>
+            <p class="subtitle">Optimal Pull Time Calculator</p>
         </header>
 
         <div id="app">
