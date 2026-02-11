@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pull the Goalie - NHL Goalie Pull Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 span {
+            color: #e94560;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: #e94560;
+        }
+
+        .team-select {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .team-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #a0a0a0;
+            margin-bottom: 6px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #e94560;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .winner-select {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .winner-select label {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .winner-select input {
+            display: none;
+        }
+
+        .winner-select input:checked + span {
+            color: #fff;
+        }
+
+        .winner-select label:has(input:checked) {
+            background: rgba(233, 69, 96, 0.3);
+            border-color: #e94560;
+        }
+
+        .winner-select label:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .deficit-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .deficit-btn {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .deficit-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .deficit-btn.active {
+            background: rgba(233, 69, 96, 0.3);
+            border-color: #e94560;
+        }
+
+        .deficit-btn .number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .deficit-btn .label {
+            font-size: 0.75rem;
+            color: #a0a0a0;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #e94560, #c23a51);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .calculate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        .pull-time {
+            text-align: center;
+            padding: 24px;
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.2), rgba(194, 58, 81, 0.2));
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .pull-time .label {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-bottom: 8px;
+        }
+
+        .pull-time .time {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #e94560;
+        }
+
+        .pull-time .context {
+            font-size: 0.9rem;
+            color: #a0a0a0;
+            margin-top: 8px;
+        }
+
+        .stats-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .team-stats {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        .team-stats h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .stat-row .label {
+            color: #a0a0a0;
+        }
+
+        .stat-row .value {
+            font-weight: bold;
+        }
+
+        .stat-row .value.good {
+            color: #4ade80;
+        }
+
+        .stat-row .value.bad {
+            color: #f87171;
+        }
+
+        .probability-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .prob-comparison {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .prob-item {
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 8px;
+            min-width: 140px;
+        }
+
+        .prob-item.optimal {
+            background: rgba(74, 222, 128, 0.15);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .prob-item.traditional {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .prob-label {
+            font-size: 0.75rem;
+            color: #a0a0a0;
+            margin-bottom: 6px;
+        }
+
+        .prob-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .prob-item.optimal .prob-value {
+            color: #4ade80;
+        }
+
+        .prob-item.traditional .prob-value {
+            color: #a0a0a0;
+        }
+
+        .prob-vs {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .prob-improvement {
+            text-align: center;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .improvement-label {
+            color: #a0a0a0;
+            margin-right: 8px;
+        }
+
+        .improvement-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #4ade80;
+        }
+
+        .reasoning {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        .reasoning h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #e94560;
+        }
+
+        .reasoning p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #d0d0d0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #a0a0a0;
+        }
+
+        .error {
+            background: rgba(248, 113, 113, 0.2);
+            border: 1px solid #f87171;
+            padding: 16px;
+            border-radius: 8px;
+            color: #f87171;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .team-select {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pull the <span>Goalie</span></h1>
+            <p class="subtitle">NHL Goalie Pull Time Calculator</p>
+        </header>
+
+        <div id="app">
+            <div class="loading">Loading NHL team data...</div>
+        </div>
+    </div>
+
+    <script>
+        // Base pull times in seconds (from research - aggressive/optimal strategy)
+        // Based on Beaudoin & Swartz, Addona & Roth, and recent analytics work
+        // Key insight: empty-net goals don't matter when already losing - maximize P(tying)
+        const BASE_PULL_TIMES = {
+            1: { base: 420, min: 300, max: 600 },   // 7:00, range 5:00-10:00
+            2: { base: 660, min: 480, max: 840 },   // 11:00, range 8:00-14:00
+            3: { base: 840, min: 600, max: 1080 }   // 14:00, range 10:00-18:00
+        };
+
+        const LEAGUE_AVG_GOALS = 3.0;
+
+        let teamsData = [];
+
+        // Format seconds to MM:SS
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.round(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Calculate goals per game
+        function goalsPerGame(goals, games) {
+            return games > 0 ? goals / games : LEAGUE_AVG_GOALS;
+        }
+
+        // Traditional pull times (what most coaches do)
+        const TRADITIONAL_PULL_TIMES = {
+            1: 90,   // 1:30
+            2: 180,  // 3:00
+            3: 300   // 5:00
+        };
+
+        // Calculate probability of tying using Poisson model
+        // λ = scoring rate with extra attacker, μ = opponent empty net rate
+        // For deficit of n, we need P(score n before they extend lead too much)
+        function calculateTieProbability(pullTimeSeconds, deficit, losingOffense, winningOffense, winningDefense) {
+            const pullTimeMinutes = pullTimeSeconds / 60;
+
+            // Base 6v5 scoring rate: ~0.09 goals/min, adjusted by team offense
+            const offenseMultiplier = losingOffense / LEAGUE_AVG_GOALS;
+            const scoringRate = 0.09 * offenseMultiplier;
+
+            // Empty net concede rate: ~0.12 goals/min, adjusted by opponent offense
+            const oppOffenseMultiplier = winningOffense / LEAGUE_AVG_GOALS;
+            const concedeRate = 0.12 * oppOffenseMultiplier;
+
+            // Expected goals for each side
+            const expectedGoalsFor = scoringRate * pullTimeMinutes;
+            const expectedGoalsAgainst = concedeRate * pullTimeMinutes;
+
+            // P(score at least n goals) using Poisson CDF complement
+            function poissonAtLeast(k, lambda) {
+                let sum = 0;
+                for (let i = 0; i < k; i++) {
+                    sum += Math.pow(lambda, i) * Math.exp(-lambda) / factorial(i);
+                }
+                return 1 - sum;
+            }
+
+            function factorial(n) {
+                if (n <= 1) return 1;
+                let result = 1;
+                for (let i = 2; i <= n; i++) result *= i;
+                return result;
+            }
+
+            // Simplified model: P(tie) ≈ P(score ≥ deficit) × P(you score ≥ them)
+            // More accurate: use ratio of scoring rates for "race" probability
+            const raceProb = scoringRate / (scoringRate + concedeRate);
+            const scoreEnoughProb = poissonAtLeast(deficit, expectedGoalsFor);
+
+            // Combine: need to score enough AND stay in the game
+            // Adjustment factor accounts for needing to score before they extend lead
+            let tieProbability;
+            if (deficit === 1) {
+                // For 1 goal: P(score first) or P(score 2+ and they score 1)
+                tieProbability = scoreEnoughProb * Math.pow(raceProb, 0.7);
+            } else if (deficit === 2) {
+                // Harder - need 2 goals
+                tieProbability = scoreEnoughProb * Math.pow(raceProb, 1.2);
+            } else {
+                // Very hard - need 3 goals
+                tieProbability = scoreEnoughProb * Math.pow(raceProb, 1.8);
+            }
+
+            return Math.min(tieProbability, 0.99); // Cap at 99%
+        }
+
+        // Calculate optimal pull time
+        function calculatePullTime(losingTeam, winningTeam, deficit) {
+            const losingOffense = goalsPerGame(losingTeam.goalFor, losingTeam.gamesPlayed);
+            const losingDefense = goalsPerGame(losingTeam.goalAgainst, losingTeam.gamesPlayed);
+            const winningOffense = goalsPerGame(winningTeam.goalFor, winningTeam.gamesPlayed);
+            const winningDefense = goalsPerGame(winningTeam.goalAgainst, winningTeam.gamesPlayed);
+
+            // Calculate matchup ratio
+            // Higher ratio = favorable for losing team (they score well, opponent defends poorly)
+            const matchupRatio = (losingOffense * winningDefense) / (winningOffense * losingDefense);
+
+            // Calculate adjustment (centered around 1.0)
+            // Favorable matchup (ratio > 1) = pull earlier (more time)
+            // Unfavorable matchup (ratio < 1) = pull later (less time)
+            const adjustment = 1 + (matchupRatio - 1) * 0.4;
+
+            const { base, min, max } = BASE_PULL_TIMES[deficit];
+            let pullTime = base * adjustment;
+
+            // Clamp to min/max
+            pullTime = Math.max(min, Math.min(max, pullTime));
+
+            // Calculate tie probabilities
+            const optimalTieProb = calculateTieProbability(
+                pullTime, deficit, losingOffense, winningOffense, winningDefense
+            );
+            const traditionalTieProb = calculateTieProbability(
+                TRADITIONAL_PULL_TIMES[deficit], deficit, losingOffense, winningOffense, winningDefense
+            );
+
+            return {
+                pullTime,
+                losingOffense,
+                losingDefense,
+                winningOffense,
+                winningDefense,
+                matchupRatio,
+                adjustment,
+                optimalTieProb,
+                traditionalTieProb,
+                probImprovement: optimalTieProb - traditionalTieProb
+            };
+        }
+
+        // Assess a stat relative to league average
+        function assessStat(value, isOffense) {
+            const diff = value - LEAGUE_AVG_GOALS;
+            if (isOffense) {
+                if (diff > 0.3) return { text: 'Strong', class: 'good' };
+                if (diff < -0.3) return { text: 'Weak', class: 'bad' };
+                return { text: 'Average', class: '' };
+            } else {
+                if (diff < -0.3) return { text: 'Strong', class: 'good' };
+                if (diff > 0.3) return { text: 'Weak', class: 'bad' };
+                return { text: 'Average', class: '' };
+            }
+        }
+
+        // Generate reasoning text
+        function generateReasoning(result, losingTeam, winningTeam, deficit) {
+            const baseTime = formatTime(BASE_PULL_TIMES[deficit].base);
+            const traditionalTime = formatTime(TRADITIONAL_PULL_TIMES[deficit]);
+            const diffSeconds = result.pullTime - BASE_PULL_TIMES[deficit].base;
+            const diffFormatted = Math.abs(Math.round(diffSeconds));
+            const probGain = (result.probImprovement * 100).toFixed(1);
+
+            let matchupText;
+            if (result.adjustment > 1.04) {
+                matchupText = `${losingTeam.teamAbbrev} has a favorable matchup: their offense (${result.losingOffense.toFixed(2)} G/G) ` +
+                              `against ${winningTeam.teamAbbrev}'s defense (${result.winningDefense.toFixed(2)} GA/G) suggests pulling ~${diffFormatted}s earlier.`;
+            } else if (result.adjustment < 0.96) {
+                matchupText = `${losingTeam.teamAbbrev} faces a tough matchup: ${winningTeam.teamAbbrev}'s defense (${result.winningDefense.toFixed(2)} GA/G) ` +
+                              `suggests pulling ~${diffFormatted}s later than baseline.`;
+            } else {
+                matchupText = `The matchup between ${losingTeam.teamAbbrev} and ${winningTeam.teamAbbrev} is fairly even.`;
+            }
+
+            return `${matchupText} Compared to a traditional ${traditionalTime} pull, this strategy increases your chance to tie by ~${probGain} percentage points.`;
+        }
+
+        // Render the main app UI
+        function renderApp() {
+            const app = document.getElementById('app');
+
+            app.innerHTML = `
+                <div class="card">
+                    <h2>Select Teams</h2>
+                    <div class="team-select">
+                        <div class="team-group">
+                            <label for="teamA">Team A</label>
+                            <select id="teamA">
+                                <option value="">Select team...</option>
+                                ${teamsData.map(t => `<option value="${t.teamAbbrev}">${t.teamName}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="team-group">
+                            <label for="teamB">Team B</label>
+                            <select id="teamB">
+                                <option value="">Select team...</option>
+                                ${teamsData.map(t => `<option value="${t.teamAbbrev}">${t.teamName}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Who is Winning?</h2>
+                    <div class="winner-select">
+                        <label>
+                            <input type="radio" name="winner" value="A">
+                            <span id="winnerLabelA">Team A</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="winner" value="B">
+                            <span id="winnerLabelB">Team B</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Goal Deficit</h2>
+                    <div class="deficit-buttons">
+                        <button class="deficit-btn" data-deficit="1">
+                            <span class="number">1</span>
+                            <span class="label">goal</span>
+                        </button>
+                        <button class="deficit-btn" data-deficit="2">
+                            <span class="number">2</span>
+                            <span class="label">goals</span>
+                        </button>
+                        <button class="deficit-btn" data-deficit="3">
+                            <span class="number">3</span>
+                            <span class="label">goals</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" id="calculateBtn" disabled>Calculate Pull Time</button>
+
+                <div class="results card" id="results">
+                    <div class="pull-time">
+                        <div class="label">Pull the goalie with</div>
+                        <div class="time" id="pullTimeDisplay">--:--</div>
+                        <div class="context">remaining in the 3rd period</div>
+                    </div>
+
+                    <div class="probability-section">
+                        <div class="prob-comparison">
+                            <div class="prob-item optimal">
+                                <div class="prob-label">Chance to tie (optimal pull)</div>
+                                <div class="prob-value" id="optimalProb">--%</div>
+                            </div>
+                            <div class="prob-vs">vs</div>
+                            <div class="prob-item traditional">
+                                <div class="prob-label">Chance to tie (traditional pull)</div>
+                                <div class="prob-value" id="traditionalProb">--%</div>
+                            </div>
+                        </div>
+                        <div class="prob-improvement">
+                            <span class="improvement-label">Improvement:</span>
+                            <span class="improvement-value" id="probImprovement">+0%</span>
+                        </div>
+                    </div>
+
+                    <div class="stats-comparison">
+                        <div class="team-stats" id="losingTeamStats">
+                            <h3>Losing Team</h3>
+                            <div class="stat-row">
+                                <span class="label">Goals For/Game</span>
+                                <span class="value" id="losingGF">--</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="label">Goals Against/Game</span>
+                                <span class="value" id="losingGA">--</span>
+                            </div>
+                        </div>
+                        <div class="team-stats" id="winningTeamStats">
+                            <h3>Winning Team</h3>
+                            <div class="stat-row">
+                                <span class="label">Goals For/Game</span>
+                                <span class="value" id="winningGF">--</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="label">Goals Against/Game</span>
+                                <span class="value" id="winningGA">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reasoning">
+                        <h3>Analysis</h3>
+                        <p id="reasoningText"></p>
+                    </div>
+                </div>
+            `;
+
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            const teamA = document.getElementById('teamA');
+            const teamB = document.getElementById('teamB');
+            const winnerLabelA = document.getElementById('winnerLabelA');
+            const winnerLabelB = document.getElementById('winnerLabelB');
+            const deficitBtns = document.querySelectorAll('.deficit-btn');
+            const calculateBtn = document.getElementById('calculateBtn');
+
+            let selectedDeficit = null;
+
+            // Update winner labels when teams change
+            teamA.addEventListener('change', () => {
+                winnerLabelA.textContent = teamA.value || 'Team A';
+                validateForm();
+            });
+
+            teamB.addEventListener('change', () => {
+                winnerLabelB.textContent = teamB.value || 'Team B';
+                validateForm();
+            });
+
+            // Winner selection
+            document.querySelectorAll('input[name="winner"]').forEach(radio => {
+                radio.addEventListener('change', validateForm);
+            });
+
+            // Deficit buttons
+            deficitBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    deficitBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedDeficit = parseInt(btn.dataset.deficit);
+                    validateForm();
+                });
+            });
+
+            // Calculate button
+            calculateBtn.addEventListener('click', () => {
+                const teamAVal = teamA.value;
+                const teamBVal = teamB.value;
+                const winner = document.querySelector('input[name="winner"]:checked').value;
+
+                const teamAData = teamsData.find(t => t.teamAbbrev === teamAVal);
+                const teamBData = teamsData.find(t => t.teamAbbrev === teamBVal);
+
+                const winningTeam = winner === 'A' ? teamAData : teamBData;
+                const losingTeam = winner === 'A' ? teamBData : teamAData;
+
+                const result = calculatePullTime(losingTeam, winningTeam, selectedDeficit);
+
+                // Update results display
+                document.getElementById('pullTimeDisplay').textContent = formatTime(result.pullTime);
+
+                // Update losing team stats
+                document.querySelector('#losingTeamStats h3').textContent = losingTeam.teamAbbrev;
+                const losingGF = document.getElementById('losingGF');
+                const losingGA = document.getElementById('losingGA');
+                losingGF.textContent = result.losingOffense.toFixed(2);
+                losingGA.textContent = result.losingDefense.toFixed(2);
+                const losingOffAssess = assessStat(result.losingOffense, true);
+                const losingDefAssess = assessStat(result.losingDefense, false);
+                losingGF.className = `value ${losingOffAssess.class}`;
+                losingGA.className = `value ${losingDefAssess.class}`;
+
+                // Update winning team stats
+                document.querySelector('#winningTeamStats h3').textContent = winningTeam.teamAbbrev;
+                const winningGF = document.getElementById('winningGF');
+                const winningGA = document.getElementById('winningGA');
+                winningGF.textContent = result.winningOffense.toFixed(2);
+                winningGA.textContent = result.winningDefense.toFixed(2);
+                const winningOffAssess = assessStat(result.winningOffense, true);
+                const winningDefAssess = assessStat(result.winningDefense, false);
+                winningGF.className = `value ${winningOffAssess.class}`;
+                winningGA.className = `value ${winningDefAssess.class}`;
+
+                // Update probability display
+                document.getElementById('optimalProb').textContent =
+                    (result.optimalTieProb * 100).toFixed(1) + '%';
+                document.getElementById('traditionalProb').textContent =
+                    (result.traditionalTieProb * 100).toFixed(1) + '%';
+                const improvementPct = (result.probImprovement * 100).toFixed(1);
+                document.getElementById('probImprovement').textContent =
+                    '+' + improvementPct + ' percentage points';
+
+                // Update reasoning
+                document.getElementById('reasoningText').textContent =
+                    generateReasoning(result, losingTeam, winningTeam, selectedDeficit);
+
+                // Show results
+                document.getElementById('results').classList.add('visible');
+            });
+
+            function validateForm() {
+                const teamAVal = teamA.value;
+                const teamBVal = teamB.value;
+                const winner = document.querySelector('input[name="winner"]:checked');
+
+                const isValid = teamAVal && teamBVal && teamAVal !== teamBVal && winner && selectedDeficit;
+                calculateBtn.disabled = !isValid;
+            }
+        }
+
+        // Fetch NHL standings data
+        async function fetchTeamData() {
+            const apiUrl = 'https://api-web.nhle.com/v1/standings/now';
+
+            // Try multiple CORS proxies as fallbacks
+            const proxies = [
+                (url) => 'https://corsproxy.io/?' + encodeURIComponent(url),
+                (url) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+                (url) => url  // Try direct as last resort (works if hosted on a server)
+            ];
+
+            let data = null;
+            let lastError = null;
+
+            for (const proxy of proxies) {
+                try {
+                    const response = await fetch(proxy(apiUrl));
+                    if (!response.ok) continue;
+                    data = await response.json();
+                    if (data && data.standings) break;  // Verify we got valid data
+                } catch (e) {
+                    lastError = e;
+                    continue;
+                }
+            }
+
+            if (!data || !data.standings) {
+                console.error('Error fetching team data:', lastError);
+                document.getElementById('app').innerHTML = `
+                    <div class="error">
+                        <p>Failed to load NHL team data. Please try refreshing the page.</p>
+                        <p style="font-size: 0.8rem; margin-top: 8px;">${lastError?.message || 'Could not connect to NHL API'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Extract team data from standings
+            teamsData = data.standings.map(team => ({
+                teamAbbrev: team.teamAbbrev.default,
+                teamName: team.teamName.default,
+                goalFor: team.goalFor,
+                goalAgainst: team.goalAgainst,
+                gamesPlayed: team.gamesPlayed
+            })).sort((a, b) => a.teamName.localeCompare(b.teamName));
+
+            renderApp();
+        }
+
+        // Initialize
+        fetchTeamData();
+    </script>
+</body>
+</html>
