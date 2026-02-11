@@ -359,6 +359,24 @@
             color: #d0d0d0;
         }
 
+        .reset-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
         .loading {
             text-align: center;
             padding: 40px;
@@ -683,6 +701,8 @@
                         <h3>Analysis</h3>
                         <p id="reasoningText"></p>
                     </div>
+
+                    <button class="reset-btn" id="resetBtn">Calculate Another Matchup</button>
                 </div>
             `;
 
@@ -780,6 +800,33 @@
 
                 // Show results
                 document.getElementById('results').classList.add('visible');
+            });
+
+            // Reset button handler
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                // Reset dropdowns
+                teamA.value = '';
+                teamB.value = '';
+
+                // Reset winner labels
+                winnerLabelA.textContent = 'Team A';
+                winnerLabelB.textContent = 'Team B';
+
+                // Uncheck winner radio buttons
+                document.querySelectorAll('input[name="winner"]').forEach(r => r.checked = false);
+
+                // Reset deficit buttons
+                deficitBtns.forEach(b => b.classList.remove('active'));
+                selectedDeficit = null;
+
+                // Disable calculate button
+                calculateBtn.disabled = true;
+
+                // Hide results
+                document.getElementById('results').classList.remove('visible');
+
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             });
 
             function validateForm() {
